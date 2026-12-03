@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balishira Resort — অনলাইন বুকিং (ডেমো)</title>
+<style>
+  :root {
+    --green: #1d5c3f;
+    --green-dark: #123d29;
+    --green-soft: #eaf4ec;
+    --gold: #c49a3c;
+    --gold-soft: #f7efdc;
+    --cream: #faf7f0;
+    --ink: #22301f;
+    --muted: #6b7568;
+    --line: #e3ddcc;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Noto Sans Bengali", "Hind Siliguri", sans-serif; margin: 0; background: var(--cream); color: var(--ink); }
+  .demo-bar { background: #b45309; color: #fff; text-align: center; padding: 11px 14px; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+  .demo-bar span { display: block; font-size: 12.5px; font-weight: 400; opacity: .92; margin-top: 2px; }
+
+  /* Hero */
+  .hero { background: linear-gradient(160deg, var(--green-dark) 0%, var(--green) 55%, #2e7d4f 100%); color: #fff; text-align: center; padding: 44px 18px 34px; position: relative; overflow: hidden; }
+  .hero::after { content: "🌿"; position: absolute; font-size: 130px; opacity: .10; right: -14px; bottom: -38px; }
+  .hero .leaf { font-size: 30px; }
+  .hero h1 { margin: 6px 0 4px; font-size: 34px; letter-spacing: .5px; }
+  .hero p { margin: 0; font-size: 16.5px; opacity: .94; line-height: 1.6; }
+  .hero .tag { display: inline-block; margin-top: 14px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; }
+
+  main { max-width: 680px; margin: 0 auto; padding: 18px 16px 30px; }
+
+  /* Progress */
+  .steps-bar { display: flex; gap: 6px; margin: 6px 0 18px; }
+  .steps-bar i { flex: 1; height: 6px; border-radius: 99px; background: #ddd6c2; }
+  .steps-bar i.on { background: var(--green); }
+  .steps-bar i.done { background: var(--gold); }
+
+  /* Guide bubble — the demo "talks" to the visitor */
+  .guide { display: flex; gap: 12px; align-items: flex-start; background: var(--green-soft); border: 1px solid #cfe3d3; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .guide .face { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .guide b { display: block; font-size: 17px; margin-bottom: 3px; }
+  .guide p { margin: 0; font-size: 15px; line-height: 1.65; color: #33402f; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 18px rgba(30,60,35,.07); }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card .sub { color: var(--muted); font-size: 14.5px; margin: 0 0 14px; line-height: 1.55; }
+
+  /* Room cards — gradient art, no fake photos */
+  .room { border: 2px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 14px; cursor: pointer; transition: border-color .15s, box-shadow .15s; background: #fff; }
+  .room:hover { border-color: #9db8a4; }
+  .room.selected { border-color: var(--green); box-shadow: 0 6px 20px rgba(29,92,63,.16); }
+  .room .art { height: 96px; display: flex; align-items: flex-end; padding: 12px 14px; color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .art-1 { background: linear-gradient(135deg, #2e7d4f, #8fb996 60%, #d9c98a); }
+  .art-2 { background: linear-gradient(135deg, #14532d, #3f8f6b 55%, #7fc4a8); }
+  .art-3 { background: linear-gradient(135deg, #6b4f1d, #c49a3c 55%, #ecd9a0); }
+  .art-4 { background: linear-gradient(135deg, #1f4d3a, #5b9e7a 55%, #bcd8b0); }
+  .art-5 { background: linear-gradient(135deg, #3d6b35, #8aa864 55%, #d7e0a8); }
+  .room .body { padding: 14px; }
+  .room .body b { font-size: 17.5px; display: block; }
+  .room .body .meta { color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .room .body .row2 { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .price { color: var(--gold); font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .price small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .tick { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c9c2ab; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+  .room.selected .tick { background: var(--green); border-color: var(--green); }
+
+  label { display: block; font-size: 14.5px; margin: 14px 0 5px; color: #3c463a; font-weight: 600; }
+  input, select { width: 100%; padding: 12px; border: 1.5px solid #cfc8b2; border-radius: 10px; font-size: 16px; box-sizing: border-box; background: #fffdf8; font-family: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--green); border-color: var(--green); }
+  /* Date + number fields: force light scheme and dark, fully visible text */
+  input[type="date"], input[type="tel"], input[type="text"], select {
+    color: #1a2b1f;
+    color-scheme: light;
+    font-size: 17px;
+    min-height: 52px;
+    -webkit-text-fill-color: #1a2b1f;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 1; cursor: pointer; width: 24px; height: 24px; }
+  input[type="date"]::-webkit-datetime-edit { color: #1a2b1f; }
+  input[type="date"]::-webkit-datetime-edit-fields-wrapper { color: #1a2b1f; }
+  input[type="date"]::-webkit-datetime-edit-month-field,
+  input[type="date"]::-webkit-datetime-edit-day-field,
+  input[type="date"]::-webkit-datetime-edit-year-field { color: #1a2b1f; }
+  input[type="date"]::-webkit-datetime-edit-text { color: #1a2b1f; }
+  /* Big readable Bengali line under each date/guest field */
+  .picked { display: block; margin-top: 6px; font-size: 16px; font-weight: 700; color: var(--green-dark); background: var(--green-soft); border: 1px solid #cfe3d3; border-radius: 8px; padding: 8px 10px; min-height: 40px; line-height: 1.4; }
+  .picked.empty { color: #8a8f85; font-weight: 400; }
+  .err { display: none; color: #b3261e; font-size: 14.5px; font-weight: 600; margin-top: 10px; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+  .nav { display: flex; gap: 10px; margin-top: 18px; }
+  .btn { flex: 1; display: block; padding: 14px; border-radius: 12px; font-size: 16.5px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; border: 0; font-family: inherit; }
+  .btn-next { background: var(--green); color: #fff; }
+  .btn-back { background: #fff; color: var(--green); border: 1.5px solid var(--green); flex: 0 0 110px; }
+  .btn-wa { background: #25d366; color: #fff; font-size: 17.5px; }
+  .note { font-size: 13px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.55; }
+
+  .summary { background: var(--gold-soft); border: 1px solid #e8d9ac; border-radius: 14px; padding: 16px; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #dcc98f; font-size: 15.5px; }
+  .summary div:last-child { border-bottom: 0; }
+  .summary span:first-child { color: var(--muted); }
+  .summary span:last-child { font-weight: 700; text-align: right; }
+
+  .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .perk { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.5; }
+  .perk b { display: block; font-size: 15px; margin-bottom: 2px; }
+
+  footer { text-align: center; color: #8a8f85; font-size: 13px; padding: 6px 16px 30px; line-height: 1.6; }
+  .hidden { display: none; }
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 28px; }
+    .row { flex-direction: column; gap: 0; }
+    .btn-back { flex-basis: 90px; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar">ডেমো — আসল বুকিং নয়
+  <span>এটি শুধু একটি নমুনা। এখানে কোনো পেমেন্ট নেওয়া হয় না, আর দাম এখনো বসানো হয়নি।</span>
+</div>
+
+<header class="hero">
+  <div class="leaf">🌿</div>
+  <h1>Balishira Resort</h1>
+  <p>প্রকৃতির কোলে শান্ত একটা ছুটি —<br>রুম বাছুন, তারিখ দিন, WhatsApp-এ কনফার্ম করুন</p>
+  <span class="tag">সরাসরি অনলাইন বুকিং · কোনো লুকানো চার্জ নেই</span>
+</header>
+
+<main>
+  <div class="steps-bar" id="stepsBar"><i class="on"></i><i></i><i></i><i></i></div>
+
+  <!-- STEP 1 : ROOM -->
+  <section id="step1">
+    <div class="guide">
+      <div class="face">🌿</div>
+      <div><b>আসসালামু আলাইকুম, স্বাগতম!</b><p>কোন রুমটি পছন্দ? নিচের ৫টি রুম থেকে আপনার পছন্দের রুমটিতে চাপ দিন। দামের জায়গায় ৳ ___ লেখা আছে — রিসোর্ট দাম জানালে এখানে বসিয়ে দেওয়া হবে।</p></div>
+    </div>
+    <div class="card">
+      <h2>১. রুম বাছুন</h2>
+      <p class="sub">প্রতিটি রুমের আকার ও সুবিধা দেখে বেছে নিন —</p>
+      <div class="room selected" data-room="Couple Cottage" data-size="৩৪০ বর্গফুট">
+        <div class="art art-1">🏡 Couple Cottage</div>
+        <div class="body"><b>Couple Cottage</b><div class="meta">৩৪০ বর্গফুট · দুজনের জন্য আরামদায়ক</div>
+        <div class="row2"><span class="price">৳ ___<small>প্রতি রাত</small></span><span class="tick">✓</span></div></div>
+      </div>
+      <div class="room" data-room="Couple Villa with Private Pool" data-size="৬৫৭ বর্গফুট">
+        <div class="art art-2">🏊 Couple Villa with Private Pool</div>
+        <div class="body"><b>Couple Villa with Private Pool</b><div class="meta">৬৫৭ বর্গফুট · নিজস্ব প্রাইভেট পুলসহ</div>
+        <div class="row2"><span class="price">৳ ___<small>প্রতি রাত</small></span><span class="tick">✓</span></div></div>
+      </div>
+      <div class="room" data-room="Family Villa" data-size="৫৮৭ বর্গফুট · ৪ জন">
+        <div class="art art-3">👨‍👩‍👧‍👦 Family Villa</div>
+        <div class="body"><b>Family Villa</b><div class="meta">৫৮৭ বর্গফুট · ৪ জনের পরিবারের জন্য</div>
+        <div class="row2"><span class="price">৳ ___<small>প্রতি রাত</small></span><span class="tick">✓</span></div></div>
+      </div>
+      <div class="room" data-room="Superior Couple Deluxe" data-size="৩০০ বর্গফুট">
+        <div class="art art-4">✨ Superior Couple Deluxe</div>
+        <div class="body"><b>Superior Couple Deluxe</b><div class="meta">৩০০ বর্গফুট · দুজনের জন্য</div>
+        <div class="row2"><span class="price">৳ ___<small>প্রতি রাত</small></span><span class="tick">✓</span></div></div>
+      </div>
+      <div class="room" data-room="Couple Deluxe" data-size="৩০০ বর্গফুট">
+        <div class="art art-5">🌸 Couple Deluxe</div>
+        <div class="body"><b>Couple Deluxe</b><div class="meta">৩০০ বর্গফুট · দুজনের জন্য</div>
+        <div class="row2"><span class="price">৳ ___<small>প্রতি রাত</small></span><span class="tick">✓</span></div></div>
+      </div>
+      <p class="note">দাম এখনো বসানো হয়নি — রিসোর্টের দেওয়া দাম এখানে বসবে।</p>
+      <div class="nav"><button class="btn btn-next" onclick="go(2)">পরের ধাপ →</button></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 : DATES + GUESTS -->
+  <section id="step2" class="hidden">
+    <div class="guide">
+      <div class="face">📅</div>
+      <div><b>দারুণ পছন্দ!</b><p>এবার বলুন — কবে আসবেন, আর কতজন আসবেন? তারিখ বাছলেই আমরা আপনার জন্য রুমটি ধরে রাখার ব্যবস্থা করবো।</p></div>
+    </div>
+    <div class="card">
+      <h2>২. তারিখ ও অতিথি</h2>
+      <p class="sub">আপনার ভ্রমণের তারিখ জানান —</p>
+      <div class="row">
+        <div><label for="in">চেক-ইন — তারিখ বাছুন</label><input type="date" id="in"><span class="picked empty" id="inPicked">এখনো তারিখ বাছা হয়নি — ক্যালেন্ডার চিহ্নে চাপ দিন</span></div>
+        <div><label for="out">চেক-আউট — তারিখ বাছুন</label><input type="date" id="out"><span class="picked empty" id="outPicked">এখনো তারিখ বাছা হয়নি — ক্যালেন্ডার চিহ্নে চাপ দিন</span></div>
+      </div>
+      <label for="guests">অতিথির সংখ্যা</label>
+      <select id="guests"><option>২ জন</option><option>৩ জন</option><option>৪ জন</option><option>৪ জনের বেশি</option></select>
+      <span class="picked" id="guestsPicked">অতিথি: ২ জন</span>
+      <p class="err" id="dateErr"></p>
+      <p class="hint">পরিবার নিয়ে আসছেন? Family Villa-তে ৪ জন আরামে থাকতে পারবেন।</p>
+      <div class="nav">
+        <button class="btn btn-back" onclick="go(1)">← ফিরে যান</button>
+        <button class="btn btn-next" onclick="go(3)">পরের ধাপ →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 : NAME + PHONE -->
+  <section id="step3" class="hidden">
+    <div class="guide">
+      <div class="face">📱</div>
+      <div><b>আর একটুখানি!</b><p>শেষ ধাপে আপনার নাম আর ফোন নম্বর দিন — রিসোর্ট থেকে WhatsApp-এ আপনার বুকিংটি কনফার্ম করে জানিয়ে দেওয়া হবে।</p></div>
+    </div>
+    <div class="card">
+      <h2>৩. আপনার তথ্য</h2>
+      <p class="sub">বুকিংটি কার নামে হবে?</p>
+      <label for="name">আপনার নাম</label>
+      <input type="text" id="name" placeholder="যেমন: রহিম উদ্দিন">
+      <label for="phone">ফোন নম্বর</label>
+      <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+      <p class="hint">আপনার তথ্য শুধু বুকিং কনফার্ম করার কাজে ব্যবহার হবে।</p>
+      <div class="nav">
+        <button class="btn btn-back" onclick="go(2)">← ফিরে যান</button>
+        <button class="btn btn-next" onclick="go(4)">সারাংশ দেখুন →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 : SUMMARY + WHATSAPP -->
+  <section id="step4" class="hidden">
+    <div class="guide">
+      <div class="face">✅</div>
+      <div><b>সব তৈরি!</b><p>নিচে আপনার বুকিংয়ের সারাংশ দেখে নিন। সব ঠিক থাকলে সবুজ বোতামে চাপ দিন — WhatsApp খুলে যাবে, আর আপনার বুকিংয়ের কথা রিসোর্টকে জানিয়ে দেওয়া হবে।</p></div>
+    </div>
+    <div class="card">
+      <h2>৪. বুকিংয়ের সারাংশ</h2>
+      <p class="sub">একবার মিলিয়ে নিন —</p>
+      <div class="summary" id="summary"></div>
+      <a class="btn btn-wa" id="waBtn" href="https://wa.me/8801766557760" target="_blank" rel="noopener" style="display:block;margin-top:18px;">💬 WhatsApp-এ কনফার্ম করুন</a>
+      <p class="note">বোতামে চাপ দিলে রিসোর্টের WhatsApp (01766557760) খুলবে। এখানে কোনো পেমেন্ট নেওয়া হয় না — দাম ও পেমেন্ট রিসোর্ট জানিয়ে দেবে।</p>
+      <div class="nav">
+        <button class="btn btn-back" onclick="go(3)">← তথ্য বদলান</button>
+      </div>
+    </div>
+    <div class="perks">
+      <div class="perk"><b>🌿 প্রকৃতির কোলে</b>সবুজে ঘেরা শান্ত পরিবেশ</div>
+      <div class="perk"><b>🏡 নিজস্ব রুম</b>পরিবার ও দম্পতির জন্য আলাদা ভিলা</div>
+      <div class="perk"><b>💬 সহজ বুকিং</b>ফোন নয় — WhatsApp-এ কনফার্ম</div>
+      <div class="perk"><b>💰 লুকানো চার্জ নেই</b>যা দেখছেন, তাই দেবেন</div>
+    </div>
+  </section>
+</main>
+
+<footer>এই ডেমোটি Synvora IT তৈরি করেছে — ডিসেম্বর Winter Offer-এ এই কাজটি সম্পূর্ণ ফ্রি।<br>synvorait.com · contact@synvorait.com</footer>
+
+<script>
+  let room = "Couple Cottage";
+  let roomSize = "৩৪০ বর্গফুট";
+  document.querySelectorAll(".room").forEach(function (el) {
+    el.addEventListener("click", function () {
+      document.querySelectorAll(".room").forEach(function (r) { r.classList.remove("selected"); });
+      el.classList.add("selected");
+      room = el.dataset.room;
+      roomSize = el.dataset.size;
+    });
+  });
+  // Bengali date text, so the chosen date is always clearly readable
+  const bnDigits = "০১২৩৪৫৬৭৮৯";
+  const bnMonths = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  function toBn(n) { return String(n).split("").map(function (c) { return bnDigits[+c] || c; }).join(""); }
+  function bnDate(iso) {
+    if (!iso) return "";
+    const p = iso.split("-");
+    return toBn(+p[2]) + " " + bnMonths[+p[1] - 1] + " " + toBn(+p[0]);
+  }
+  function isoOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  const inEl = document.getElementById("in");
+  const outEl = document.getElementById("out");
+  const today = new Date();
+  inEl.min = isoOf(today);
+  function refreshPicked() {
+    const inP = document.getElementById("inPicked");
+    const outP = document.getElementById("outPicked");
+    if (inEl.value) { inP.textContent = "চেক-ইন: " + bnDate(inEl.value); inP.classList.remove("empty"); }
+    else { inP.textContent = "এখনো তারিখ বাছা হয়নি — ক্যালেন্ডার চিহ্নে চাপ দিন"; inP.classList.add("empty"); }
+    if (outEl.value) { outP.textContent = "চেক-আউট: " + bnDate(outEl.value); outP.classList.remove("empty"); }
+    else { outP.textContent = "এখনো তারিখ বাছা হয়নি — ক্যালেন্ডার চিহ্নে চাপ দিন"; outP.classList.add("empty"); }
+    document.getElementById("guestsPicked").textContent = "অতিথি: " + document.getElementById("guests").value;
+  }
+  inEl.addEventListener("change", function () {
+    if (inEl.value) {
+      const d = new Date(inEl.value + "T00:00:00");
+      d.setDate(d.getDate() + 1);
+      outEl.min = isoOf(d);
+      // If checkout is empty or not after check-in, auto-fill it with the next day
+      if (!outEl.value || outEl.value <= inEl.value) { outEl.value = isoOf(d); }
+    }
+    refreshPicked();
+  });
+  outEl.addEventListener("change", refreshPicked);
+  document.getElementById("guests").addEventListener("change", refreshPicked);
+  refreshPicked();
+  function go(n) {
+    if (n === 3) {
+      const cin = inEl.value;
+      const cout = outEl.value;
+      const err = document.getElementById("dateErr");
+      if (!cin || !cout) { err.textContent = "অনুগ্রহ করে চেক-ইন ও চেক-আউট — দুটো তারিখই বাছুন।"; err.style.display = "block"; return; }
+      if (cout <= cin) { err.textContent = "চেক-আউট তারিখ চেক-ইন তারিখের পরের দিন হতে হবে।"; err.style.display = "block"; return; }
+      err.style.display = "none";
+    }
+    if (n === 4) {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      if (!name || !phone) { alert("অনুগ্রহ করে আপনার নাম ও ফোন নম্বর দিন।"); return; }
+      const cin = document.getElementById("in").value;
+      const cout = document.getElementById("out").value;
+      const guests = document.getElementById("guests").value;
+      document.getElementById("summary").innerHTML =
+        "<div><span>রুম</span><span>" + room + "</span></div>" +
+        "<div><span>রুমের আকার</span><span>" + roomSize + "</span></div>" +
+        "<div><span>চেক-ইন</span><span>" + bnDate(cin) + "</span></div>" +
+        "<div><span>চেক-আউট</span><span>" + bnDate(cout) + "</span></div>" +
+        "<div><span>অতিথি</span><span>" + guests + "</span></div>" +
+        "<div><span>নাম</span><span>" + name + "</span></div>" +
+        "<div><span>ফোন</span><span>" + phone + "</span></div>" +
+        "<div><span>দাম</span><span>৳ ___ (রিসোর্ট জানাবে)</span></div>";
+      const msg = "আসসালামু আলাইকুম, আমি Balishira Resort-এ বুকিং করতে চাই।\nরুম: " + room + " (" + roomSize + ")\nচেক-ইন: " + bnDate(cin) + "\nচেক-আউট: " + bnDate(cout) + "\nঅতিথি: " + guests + "\nনাম: " + name + "\nফোন: " + phone + "\n(ডেমো বুকিং)";
+      document.getElementById("waBtn").href = "https://wa.me/8801766557760?text=" + encodeURIComponent(msg);
+    }
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById("step" + i).classList.toggle("hidden", i !== n);
+    }
+    const bars = document.querySelectorAll("#stepsBar i");
+    bars.forEach(function (b, idx) {
+      b.className = idx < n - 1 ? "done" : (idx === n - 1 ? "on" : "");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
